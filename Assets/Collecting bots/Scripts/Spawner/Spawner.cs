@@ -11,6 +11,7 @@ public abstract class Spawner<T> : MonoBehaviour where T : MonoBehaviour
     [SerializeField] private float _clearanceRadius = 1.0f;
     [SerializeField] private int _maxAttempts = 100;
 
+    public int ActiveObjectCount { get; private set;  }
     private Pool<T> _pool;
 
     protected virtual void Awake()
@@ -21,9 +22,8 @@ public abstract class Spawner<T> : MonoBehaviour where T : MonoBehaviour
     public T SpawnObject()
     {
         Vector3 position = SetPosition();
-
         T obj = _pool.Get();
-        obj.transform.SetParent(Container);
+        obj.transform.SetParent(Container,false);
         obj.gameObject.SetActive(true);
 
         Collider collider = obj.GetComponent<Collider>();
@@ -35,6 +35,7 @@ public abstract class Spawner<T> : MonoBehaviour where T : MonoBehaviour
 
         SubscribeOnEvent(obj);
         obj.transform.position = position;
+        ActiveObjectCount++;
 
         return obj;
     }
@@ -77,7 +78,10 @@ public abstract class Spawner<T> : MonoBehaviour where T : MonoBehaviour
     protected void ReleaseObject(T obj)
     {
         UnsubscribeOnEvent(obj);
+        obj.transform.SetParent(Container, false);
         _pool.Release(obj);
+        ActiveObjectCount--;
+        Debug.Log(ActiveObjectCount);
     }
 
     protected virtual void SubscribeOnEvent(T obj) { }

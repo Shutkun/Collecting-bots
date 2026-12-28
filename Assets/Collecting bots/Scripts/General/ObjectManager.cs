@@ -15,13 +15,23 @@ public abstract class ObjectManager<T> : MonoBehaviour where T : MonoBehaviour
         SpawnToTarget();
     }
 
-    private void SpawnToTarget()
+    protected void SpawnToTarget()
     {
+        Objects.RemoveAll(o => o == null || !o.gameObject.activeInHierarchy);
+
         while (Objects.Count < SpawnCount)
         {
-            Objects.Add(Spawner.SpawnObject());
+            T obj = Spawner.SpawnObject();
+
+            if (obj == null)
+            {
+                break;
+            }
+
+            Objects.Add(obj);
             SubscribeOnEvent();
         }
+
     }
 
     protected virtual void SubscribeOnEvent() { }

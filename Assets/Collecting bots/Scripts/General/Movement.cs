@@ -76,6 +76,7 @@ public class Movement : MonoBehaviour
                 }
             }
         }
+
         return bestDirection;
     }
 }

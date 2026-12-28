@@ -1,38 +1,46 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(Rigidbody),typeof(Collider))]
 public class Resource : MonoBehaviour
 {
-    private Vector3 _scaleBeforePickup;
-    private Rigidbody _rigidbody;
+    private Vector3 _initialScale;
 
-    public event Action<Resource> Droped;
+    private Rigidbody _rigidbody;
+    private Collider _collider;
+
+    public event Action<Resource> Dropped;
 
     private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody>();
+        _collider = GetComponent<Collider>();
+        _initialScale = transform.localScale;
     }
 
-    public void PickUp(Transform obj)
+    private void OnEnable()
     {
-        _scaleBeforePickup = transform.localScale;
+        transform.localScale = _initialScale;
+        _collider.enabled = true;
+    }
 
+    public void PickUp(Transform holder)
+    {
+        _collider.enabled = false;
         _rigidbody.isKinematic = true;
-        transform.localScale = _scaleBeforePickup / 2f;
-        Relocate(obj);
+        Relocate(holder);
     }
 
     public void Drop()
     {
-        transform.localScale = _scaleBeforePickup;
+        _collider.enabled = true;
         _rigidbody.isKinematic = false;
-        Droped?.Invoke(this);
+        Dropped?.Invoke(this);
     }
 
-    public void Relocate(Transform obj)
+    private void Relocate(Transform holder)
     {
-        transform.position = transform.position;
-        transform.SetParent(obj);
+        transform.position = holder.position;
+        transform.SetParent(holder, true);
     }
 }

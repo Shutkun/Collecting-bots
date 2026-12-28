@@ -4,15 +4,15 @@ public class ResourceSpawner : Spawner<Resource>
 {
     [SerializeField] private ResourceRegistry _registry;
 
-    protected override void SubscribeOnEvent(Resource obj)
+    protected override void SubscribeOnEvent(Resource resource)
     {
-        obj.Droped += _registry.Remove;
-        obj.Droped += ReleaseObject;
+        resource.Dropped += _registry.Remove;
+        resource.Dropped += ReleaseObject;
     }
 
-    protected override void UnsubscribeOnEvent(Resource obj)
+    protected override void UnsubscribeOnEvent(Resource resource)
     {
-        obj.Droped -= _registry.Remove;
-        obj.Droped -= ReleaseObject;
+        resource.Dropped -= _registry.Remove;
+        resource.Dropped -= ReleaseObject;
     }
 }
