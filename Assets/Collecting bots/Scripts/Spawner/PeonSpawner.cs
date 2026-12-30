@@ -12,7 +12,7 @@ public class PeonSpawner : Spawner<Peon>
 
     protected override void UnsubscribeOnEvent(Peon peon)
     {
-        peon.ResourceTaked += _manager.Returning;
+        peon.ResourceTaked -= _manager.Returning;
         peon.FinishedWork -= _manager.SetFreeState;
     }
 }
